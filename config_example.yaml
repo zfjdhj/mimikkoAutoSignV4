@@ -26,6 +26,8 @@ Task:
     # 任务：每日签到
     # 是否启用
     enable: True
+    # 可选：Server酱 Max 的 SendKey（scx- 开头），用于签到成功和任务失败推送
+    serverchan_sendkey: ""
   EnergyExchange:
     # 任务：能量值兑换成长值。随时间增加的那个，不是电力能源
     enable: False

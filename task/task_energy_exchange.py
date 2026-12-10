@@ -56,4 +56,4 @@ def task_energy_exchange(client):
                                 rewardCollectionId=reward.rewardCollectionId)
 
         else:
-            log.info(f"「{name}」成长值兑换失败")
+            log.error(f"「{name}」成长值兑换失败")

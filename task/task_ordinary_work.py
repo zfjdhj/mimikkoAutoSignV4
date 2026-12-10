@@ -113,10 +113,14 @@ def task_ordinary_work(client):
                         work.rewards.scalarName,
                         work.rewards.value
                     ))
-                    client.call_api(
+                    pick_res = client.call_api(
                         "Work/PickOrdinaryWork",
+                        expected_aborted=("能源值不足", "工作角色超出"),
                         body={"characterCode": character.code},
                         id=work.recordId)
+                    if pick_res is None:
+                        log.info("公会悬赏暂时无法继续派遣助手")
+                        return
                     break
     log.info("公会悬赏暂时没有事情做")
 

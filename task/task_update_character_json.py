@@ -56,10 +56,10 @@ def get_new_character(client, data, path, log):
             for tag in e.tags:
                 if tag.value not in tmpd.keys():
                     cname_en = get_cname_en(client, tag.value)
-                    if get_cname_en:
+                    if cname_en:
                         res.append({e.categoriesName: {tag.value: cname_en}})
                     else:
-                        log.warning(f'更新{tag.value}失败')
+                        log.error(f'更新{tag.value}失败')
     return res
 
 

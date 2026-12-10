@@ -1,6 +1,8 @@
 config.yaml
 config copy.yaml
 config_old.yaml
+/mimikko-autosign/
+/.env
 readmetest.md
 
 log

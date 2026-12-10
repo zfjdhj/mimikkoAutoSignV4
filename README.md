@@ -87,6 +87,66 @@
     
     
 3. ```python main.py```
+
+## 使用 Docker 部署
+
+如果你考虑把程序放在Docker里面运行，可以参考本节进行配置。
+
+### 1. 准备配置文件
+
+下载并解压本项目文件，在项目目录里新建 `mimikko-autosign` 文件夹，把 `config_example.yaml` 复制进去，并改名为 `config.yaml`。
+
+打开 `mimikko-autosign/config.yaml`，在 `Basic` 下填写 `device_id` 和 `authorization`。将 `scheduler_mode`（脚本循环模式） 保持为 `True` 即可定时运行。如果需要 Server酱 推送时，在` serverchan_sendkey` 项填写你的 Server酱 Max KEY(以`scx-`开头的key），其余配置项参考第2节的`修改config.yaml相关设置`进行配置。
+
+### 2. 构建并启动
+
+在项目根目录里，按系统选择下面一组命令运行。命令的作用是构建镜像并启动签到程序。
+
+**Windows（PowerShell）**
+
+```powershell
+docker build -t mimikko-autosign:local .
+$dataDir = (Resolve-Path -LiteralPath mimikko-autosign).Path
+docker run -d --name mimikko-autosign --init --restart unless-stopped `
+  --log-opt max-size=3m --log-opt max-file=1 `
+  --mount "type=bind,source=$dataDir,target=/data" mimikko-autosign:local
+```
+
+**macOS 或 Linux（终端）**
+
+```sh
+docker build -t mimikko-autosign:local .
+docker run -d --name mimikko-autosign \
+  --init --restart unless-stopped \
+  --log-opt max-size=3m --log-opt max-file=1 \
+  --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$(pwd)/mimikko-autosign,target=/data" \
+  mimikko-autosign:local
+```
+
+Linux 上如果提示权限不足，可以在 `docker` 前加 `sudo`。
+
+### 3. 查看日志和修改配置
+
+要查看签到结果，可以打开 `mimikko-autosign/log/main.log`，或运行 `docker logs --tail 30 mimikko-autosign` 查看最近 30 行日志。
+
+直接修改宿主机上的 `mimikko-autosign/config.yaml` 并保存即可，无需重启容器。任务和推送设置在下一轮生效，定时运行的开关和间隔约 5 秒内生效。配置、日志和推送去重记录都保存在 `mimikko-autosign/` 中。
+
+## 签到和任务失败推送（Server酱 Max）
+
+在 `config.yaml` 的 serverchan_sendkey 项填写你的 Server酱 Max KEY(以scx-开头的key），就可以开启消息推送。
+
+```yaml
+Task:
+  Sign:
+    enable: True
+    serverchan_sendkey: "填入你的 Server酱 Max SendKey"
+```
+
+保持脚本运行并启用 `Basic.scheduler_mode`，或用已有的定时任务每天运行 `python main.py`。脚本确认今日已签到后会发送日期和连续签到天数，包括当天已经手动签到的情况。按北京时间每个脚本目录每天推送一次，去重记录保存在 `log/serverchan.sqlite3`。推送失败时，后续运行会重试。留空 `serverchan_sendkey` 即可关闭推送。
+
+如果每日签到、登录或其他启用的功能运行失败（不包括能源值不足、工作角色上限等正常游戏限制），脚本会在本轮结束时汇总失败项目并附带错误摘要发送一条通知，详情保存在 `log/main.log`。即使关闭每日签到，只要配置了 `serverchan_sendkey`，其他功能的失败通知仍会发送。相同失败项目按北京时间每个自然日去重推送一次（当天出现新的失败项目会立即补推，跨天未恢复会在次日再次提醒），去重记录同样保存在 `log/serverchan.sqlite3`。
+
 ## 说明
 这只是一个脚本，不要期望有太多功能。  
 ## 更新

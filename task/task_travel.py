@@ -18,12 +18,19 @@ def safe_hms(seconds) -> str:
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 base_path = os.path.dirname(os.path.abspath(__file__))
-travel_log = Logger(
-    base_path,
-    os.path.abspath("./log/travel.log"),
-    level="debug",
-    screen=False,
-    when='').logger
+_travel_log = None
+
+
+def get_travel_log():
+    global _travel_log
+    if _travel_log is None:
+        _travel_log = Logger(
+            base_path,
+            os.path.join(os.path.dirname(base_path), "log", "travel.log"),
+            level="debug",
+            screen=False,
+            when="MIDNIGHT").logger
+    return _travel_log
 
 
 def task_travel(client):
@@ -70,7 +77,7 @@ def task_travel(client):
             res += ",".join(reward_l)
             log.info(res)
             # travel_log.info(str(resp))
-            travel_log.info(res)
+            get_travel_log().info(res)
             if client.task.Travel["exchange_postcard"]:
                 exchange_postcard(client)
     # 整理出游列表
@@ -154,7 +161,7 @@ def task_travel(client):
                             ** {'areaId': aid, 'groupId': gid})
                         character_num = group_info.characterUpperLimit
                     if len(travel_characters) < character_num:
-                        log.error("当前空闲助手数量不足({}/{})，可能造成出游次数浪费".format(
+                        log.warning("当前空闲助手数量不足({}/{})，可能造成出游次数浪费".format(
                             len(travel_characters),
                             character_num
                         ))
@@ -367,7 +374,7 @@ def cal_travel_gift(client, area_name, group_name, aid, gid):
         len(possible_rewards),
         do_not_have
     ))
-    travel_log.info('{}{}纪念品收集进度({}/{}),未收集列表{}'.format(
+    get_travel_log().info('{}{}纪念品收集进度({}/{}),未收集列表{}'.format(
         area_name, group_name,
         len(possible_rewards) - len(do_not_have),
         len(possible_rewards),
@@ -411,7 +418,7 @@ def cal_travel_postcard(client, area_name, group_name, aid, gid, characters):
         len(possible_rewards),
         do_not_have
     ))
-    travel_log.info('{}{}{}明信片收集进度({}/{}),未收集列表{}'.format(
+    get_travel_log().info('{}{}{}明信片收集进度({}/{}),未收集列表{}'.format(
         area_name, group_name,
         characters_name,
         len(possible_rewards) - len(do_not_have),
@@ -432,7 +439,11 @@ def exchange_postcard(client):
         # 兑换
         res = client.call_api(
             "TravelV2/ExchangePostcard")
-        travel_log.debug(str(res))
+        get_travel_log().debug(str(res))
+        if res is None:
+            return
         if res.name:
             client.log.info(f"时光碎片兑换成功，恭喜获得：{res.name}")
+        else:
+            client.log.error("时光碎片兑换失败")
 
