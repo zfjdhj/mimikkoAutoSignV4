@@ -1,4 +1,6 @@
 # mimikkoAutoSignV4  
+原作者已弃坑，更多功能欢迎订阅其他人的分支，比如  
+https://github.com/angel12538/mimikkoAutoSignV4  
 用于兽耳桌面相关V4接口测试  
 不要到处宣传 偷偷用就行了 应该不会封号吧
 ## 使用
